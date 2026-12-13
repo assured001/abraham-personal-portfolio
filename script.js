@@ -101,3 +101,25 @@ const revealObserver = new IntersectionObserver(function (entries) {
 revealElements.forEach(function (element) {
     revealObserver.observe(element);
 });
+
+// DARK / LIGHT THEME SWITCH
+const themeToggle = document.getElementById("themeToggle");
+
+// Load the saved theme, or use dark mode by default
+let savedTheme = localStorage.getItem("theme") || "dark";
+
+document.documentElement.setAttribute("data-theme", savedTheme);
+
+// Set the correct button icon
+themeToggle.textContent = savedTheme === "dark" ? "☀️" : "🌙";
+
+// Switch themes when the button is clicked
+themeToggle.addEventListener("click", function () {
+    const currentTheme = document.documentElement.getAttribute("data-theme");
+    const newTheme = currentTheme === "dark" ? "light" : "dark";
+
+    document.documentElement.setAttribute("data-theme", newTheme);
+    localStorage.setItem("theme", newTheme);
+
+    themeToggle.textContent = newTheme === "dark" ? "☀️" : "🌙";
+});
