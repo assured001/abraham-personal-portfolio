@@ -1,50 +1,84 @@
 
+// Initialize EmailJS
+console.log("EmailJS loaded:", typeof emailjs);
+
+    emailjs.init({
+    publicKey: "_QFW-J1Vb8Hvl7KwZ"
+});
+
 // Mobile navigation
 const menuToggle = document.getElementById("menuToggle");
 const navLinks = document.getElementById("navLinks");
 
-menuToggle.addEventListener("click", function () {
-    navLinks.classList.toggle("active");
+if (menuToggle && navLinks) {
+    menuToggle.addEventListener("click", function () {
+        navLinks.classList.toggle("active");
 
-    const isOpen = navLinks.classList.contains("active");
-    menuToggle.setAttribute("aria-expanded", isOpen);
-});
-
-
-// Close mobile menu after clicking a link
-document.querySelectorAll(".nav-links a").forEach(function (link) {
-    link.addEventListener("click", function () {
-        navLinks.classList.remove("active");
-        menuToggle.setAttribute("aria-expanded", "false");
+        const isOpen = navLinks.classList.contains("active");
+        menuToggle.setAttribute("aria-expanded", isOpen);
     });
-});
 
+    // Close mobile menu after clicking a link
+    document.querySelectorAll(".nav-links a").forEach(function (link) {
+        link.addEventListener("click", function () {
+            navLinks.classList.remove("active");
+            menuToggle.setAttribute("aria-expanded", "false");
+        });
+    });
+}
 
 // Contact form
 const contactForm = document.getElementById("contactForm");
 
-contactForm.addEventListener("submit", function (event) {
-    event.preventDefault();
+if (contactForm) {
+    contactForm.addEventListener("submit", async function (event) {
+        event.preventDefault();
 
-    const name = document.getElementById("visitorName").value.trim();
-    const email = document.getElementById("visitorEmail").value.trim();
-    const message = document.getElementById("visitorMessage").value.trim();
+        const name = document.getElementById("visitorName").value.trim();
+        const email = document.getElementById("visitorEmail").value.trim();
+        const message = document.getElementById("visitorMessage").value.trim();
+        const response = document.getElementById("formResponse");
+        const submitButton = contactForm.querySelector('button[type="submit"]');
 
-    if (!name || !email || !message) {
-        document.getElementById("formResponse").textContent =
-            "Please complete all fields.";
+        if (!name || !email || !message) {
+            response.textContent = "Please complete all fields.";
+            return;
+        }
 
-        return;
-    }
+        response.textContent = "Sending your message...";
+        submitButton.disabled = true;
+        submitButton.textContent = "Sending...";
 
-    document.getElementById("formResponse").textContent =
-        "Thank you, " + name + "! Your message has been validated.";
+        try {
+            await emailjs.send(
+                "service_68tin9j",
+                "template_hkl5aa1",
+                {
+                    name: name,
+                    email: email,
+                    message: message
+                }
+            );
 
-    contactForm.reset();
-});
+            response.textContent =
+                "Thank you, " + name + "! Your message was sent successfully.";
+
+            contactForm.reset();
+
+        } catch (error) {
+           console.error("EmailJS error status:", error.status);
+           console.error("EmailJS error message:", error.text);
+
+            response.textContent =
+                "Sorry, your message could not be sent. Please try again.";
+        } finally {
+            submitButton.disabled = false;
+            submitButton.textContent = "Send Message";
+        }
+    });
+}
 
 // Scroll reveal animation
-
 const revealElements = document.querySelectorAll(
     ".section, .project-card, .skill"
 );
